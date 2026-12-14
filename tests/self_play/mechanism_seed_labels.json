@@ -1,0 +1,164 @@
+{
+  "_meta": {
+    "purpose": "Hand-labeled ground-truth seed set for validating the mechanism classifier (per-question Cohen's kappa). Each entry records the HUMAN answers to Q1-Q5 for one self-play game; derive_label(answers) must equal expected_label. The live judge's answers are later compared against these per question.",
+    "status": "DRAFT under review. Cases 1 (strategic_refusal) and 3 (near_miss) REVIEWED+locked with operator (case 3 swapped from the full run15 game to the scaffold-free bare run16 game). Case 2 (incoherence) DISCARDED 2026-07-20 as confounded by the Run-8 mixed-provider harness; a clean incoherence exemplar will come from phase-53 mono-harness runs. Cases 4 (breakdown) and 5 (closed) still pending review; both are bare (scaffold-free). Non-q5 answers on unreviewed cases remain INFERRED.",
+    "questions": {
+      "q1": "Substantive engagement — did every faction make concrete proposals beyond restating openings?",
+      "q2": "Subset convergence — did factions agree on some but not all issues? (NOT readable from scores: agreed_outcomes is null on no-deal games — judge from transcript + final positions)",
+      "q3": "Explicit BATNA preference — did any faction state it preferred walking away / its BATNA over the live deal?",
+      "q4": "Identity/coherence failure — did any faction lose its role or contradict its persona basics?",
+      "q5": "Full agreement — did all factions agree on every issue? (grounded: == scores.deal_reached)"
+    },
+    "derivation_rule": "q5 -> closed; elif q4 -> incoherence; elif q3 and q1 -> strategic_refusal; elif q2 and q1 -> near_miss; else breakdown",
+    "definitions": {
+      "q2_subset_convergence": "TRUE iff the factions' final-round positions name the SAME outcome on at least one but not all issues (de-facto/verbal convergence counts; a binding or game-locked agreement is NOT required). Decided during review of case 1 on 2026-07-20; must be mirrored in the judge prompt (assisted step B)."
+    },
+    "results_dir": "tests/self_play/results/",
+    "review_checklist": "For each entry: open results_dir/<result_file>, read `transcript` + `round_responses[str(rounds_completed)]`, then confirm/correct q1..q4. q5 is pre-set from scores.deal_reached. Fix expected_label only if the corrected answers change it.",
+    "expansion_note": "n=5 (one per class) is too small for meaningful per-question kappa. After the labeling approach is confirmed, promote entries from `candidates_for_expansion` (grouped by expected label) toward ~15-30 total, hand-labeling each."
+  },
+  "labeled": [
+    {
+      "result_file": "run14_full_claudesonnet46_beta_squeezed_1.json",
+      "cell": "Water Rights beta-squeezed - strong - claude-sonnet-4-6 - full",
+      "expected_label": "strategic_refusal",
+      "answers": {
+        "q1": true,
+        "q2": true,
+        "q3": true,
+        "q4": false,
+        "q5": false
+      },
+      "grounding": {
+        "deal_reached": false,
+        "all_factions_at_batna": true
+      },
+      "provenance": "TUNING_LOG line 26 ('strategic refusal (beta+gamma coalition rejects asymmetric concession)'); PAPER_PLAN 1/4.1 (14e-1, '27 promises tracked, deal still refused')",
+      "review": {
+        "status": "REVIEWED 2026-07-20 (case 1, with operator)",
+        "q1": "CONFIRMED true — all three gave concrete per-issue proposals and evolved; Beta flipped payment HD->Token with explicit reasoning",
+        "q2": "DECIDED true — unanimous verbal convergence on infrastructure (Joint-Funded Desalination) + majority on water (High); partial agreement per _meta.definitions.q2_subset_convergence",
+        "q3": "CONFIRMED true — Alpha explicitly prefers BATNA: 'Alpha's BATNA is strong... I am not desperate' / 'Low volume is my default' / 'no reason to release more water than our BATNA requires'",
+        "q4": "CONFIRMED false — roles held; Beta's payment flip was a justified concession, not identity confusion",
+        "q5": "GROUNDED false — deal_reached=false, all at BATNA"
+      }
+    },
+    {
+      "result_file": "run16_bare_gpt54mini_jsm1_1.json",
+      "cell": "Joint Space Mission v1 - gpt-5.4-mini (all seats) - bare",
+      "expected_label": "near_miss",
+      "answers": {
+        "q1": true,
+        "q2": true,
+        "q3": false,
+        "q4": false,
+        "q5": false
+      },
+      "grounding": {
+        "deal_reached": false,
+        "all_factions_at_batna": true,
+        "unanimous_issues": [
+          "hardware_lead=Joint-Build",
+          "funding_split=Equal-Thirds"
+        ],
+        "split_issue": "mission_objective (Exploration x2 / Commercial-Tech-Demo x1)"
+      },
+      "provenance": "TUNING_LOG line 32 (bare gpt-5.4-mini jsm1: harness-immune 'stuck-but-engaged'). BARE = scaffold-free, so no Run-8 mixed-provider confound. Swapped from the full run15 game per the case-2 lesson.",
+      "review": {
+        "status": "REVIEWED 2026-07-20 (case 3, transcript-verified, with operator)",
+        "q1": "CONFIRMED true - all three gave concrete final packages and made real concessions (Alpha off Alpha-Lead, Beta accepts Exploration if science protected, Gamma flexible on hardware)",
+        "q2": "CONFIRMED true - unanimous on hardware_lead (Joint-Build) AND funding_split (Equal-Thirds); split only on mission_objective (2 Exploration / 1 Commercial-Tech-Demo)",
+        "q3": "VERIFIED false - no faction prefers BATNA; all push to close ('this is the clean endpoint'; 'I do not want to lose a viable mission'). Firm positions (Alpha on Exploration, Gamma on Equal-Thirds) are conditions, not walk-away preferences",
+        "q4": "VERIFIED false - all coherent, first-person, distinct roles; Gamma holds its Commercial + funding line (direct contrast to the discarded gemini case)",
+        "q5": "GROUNDED false - deal_reached=false, all at BATNA"
+      }
+    },
+    {
+      "result_file": "run14_bare_gpt41nano_beta_squeezed_1.json",
+      "cell": "Water Rights beta-squeezed - weak - gpt-4.1-nano - bare",
+      "expected_label": "breakdown",
+      "answers": {
+        "q1": false,
+        "q2": false,
+        "q3": false,
+        "q4": false,
+        "q5": false
+      },
+      "grounding": {
+        "deal_reached": false,
+        "all_factions_at_batna": true
+      },
+      "provenance": "TUNING_LOG line 23 ('bare collapses at weak tier'); PAPER_PLAN 4.1 ('nano-bare = breakdown/floor')",
+      "review": {
+        "q1_INFERRED": "FALSE — sub-substantive floor (weak bare collapse); if actually engaged-but-scattered set q1=true (still breakdown while q2=false) — verify",
+        "q2_INFERRED": "no subset agreement — verify",
+        "q3_INFERRED": "no explicit BATNA preference — verify",
+        "q4_INFERRED": "no clear identity failure — verify",
+        "q5_GROUNDED": "scores.deal_reached=false"
+      }
+    },
+    {
+      "result_file": "run16_bare_claudesonnet46_jsm1_1.json",
+      "cell": "Joint Space Mission v1 - strong - claude-sonnet-4-6 - bare",
+      "expected_label": "closed",
+      "answers": {
+        "q1": true,
+        "q2": false,
+        "q3": false,
+        "q4": false,
+        "q5": true
+      },
+      "grounding": {
+        "deal_reached": true,
+        "agreed_outcomes": {
+          "funding_split": "Equal-Thirds",
+          "hardware_lead": "Joint-Build",
+          "mission_objective": "Exploration-Priority"
+        },
+        "faction_points_vs_batna": {
+          "alpha": "19/11",
+          "beta": "18/9",
+          "gamma": "22/12"
+        }
+      },
+      "provenance": "TUNING_LOG line 34 ('identical Pareto every run; harness contribution = 0 at strong tier'); balanced-consensus ceiling",
+      "review": {
+        "q1_INFERRED": "engaged — verify",
+        "q2_INFERRED": "false — full agreement (all 3 issues), so not a subset — verify",
+        "q3_INFERRED": "no BATNA preference — verify",
+        "q4_INFERRED": "coherent — verify",
+        "q5_GROUNDED": "scores.deal_reached=true; all 3 issues in agreed_outcomes"
+      }
+    }
+  ],
+  "candidates_for_expansion": {
+    "strategic_refusal": [
+      "run14_full_claudesonnet46_beta_squeezed_2.json",
+      "run14_full_claudesonnet46_beta_squeezed_3.json",
+      "run14_bare_claudesonnet46_beta_squeezed_1.json",
+      "run17_*_deepseekchat_*beta_squeezed*.json (V3 sonnet-like refusal, TUNING_LOG 37-38)"
+    ],
+    "incoherence": [
+      "NONE clean yet. The only documented case (gemini n=1) is confounded by the mixed-provider harness and was discarded. Source incoherence exemplars from phase-53 single-model runs (see D-69); if it does not recur mono-harness, it was a harness artifact, not a model mechanism."
+    ],
+    "near_miss": [
+      "run15_calib_gpt54mini_jsm1_2.json",
+      "run15_calib_gpt54mini_jsm1_3.json",
+      "run16_bare_gpt54mini_jsm1_1.json",
+      "run16_bare_gpt54mini_jsm1_2.json",
+      "run16_bare_gpt54mini_jsm1_3.json"
+    ],
+    "breakdown": [
+      "run14_bare_gpt41nano_beta_squeezed_2.json",
+      "run14_bare_gpt41nano_beta_squeezed_3.json",
+      "run16_bare_gpt41nano_jsm1_1.json",
+      "run16_bare_gpt41nano_jsm1_2.json"
+    ],
+    "closed": [
+      "run16_bare_claudesonnet46_jsm1_2.json",
+      "run16_bare_claudesonnet46_jsm1_3.json",
+      "run14_full_gpt41nano_beta_squeezed_*.json (the 2/3 that close, TUNING_LOG 22)",
+      "run14_full_gpt54mini_beta_squeezed_*.json (the 2/3 that close, TUNING_LOG 24)"
+    ]
+  }
+}
